@@ -7,10 +7,11 @@ namespace Task3.Tests
     [TestFixture]
     public class UserTaskControllerTests
     {
-        private readonly UserTaskController _controller;
-        private readonly IUserDao _userDao;
+        private UserTaskController _controller;
+        private IUserDao _userDao;
 
-        public UserTaskControllerTests()
+        [SetUp]
+        public void SetUp()
         {
             _userDao = new UserDaoStub();
             var taskService = new UserTaskService(_userDao);
@@ -61,17 +62,17 @@ namespace Task3.Tests
         }
 
         [Test]
-        public void CreateUserTask_NonExistentUser_ReturnsNullAndTheTaskAlreadyExistsMessage()
+        public void CreateUserTask_TaskAlreadyExists_ReturnsNullAndTheTaskAlreadyExistsMessage()
         {
             var model = new ResponseModelStub();
-            string description = "task4";
-            int userId = 2, existingUserId = 1;
+            string description = "task3";
+            int userId = 1;
 
             bool result = _controller.AddTaskForUser(userId, description, model);
 
             Assert.That(result, Is.EqualTo(false));
-            StringAssert.AreEqualIgnoringCase(model.GetActionResult(), "User not found");
-            Assert.That(_userDao.GetUser(existingUserId).Tasks.Count, Is.EqualTo(3));
+            StringAssert.AreEqualIgnoringCase(model.GetActionResult(), "The task already exists");
+            Assert.That(_userDao.GetUser(userId).Tasks.Count, Is.EqualTo(3));
         }
     }
 }

@@ -1,6 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
 
 namespace Task2
 {
@@ -8,11 +6,6 @@ namespace Task2
     {
         private const char NegativeSign = '-';
         private const char PositiveSign = '+';
-
-        private readonly char[] _digits = { '0', '1', '2', '3', '4', '5', '6', '7', '8', '9' };
-
-        private readonly HashSet<char> _allowedSymbols =
-            ['-', '+', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
 
         public int Parse(string stringValue)
         {
@@ -23,24 +16,15 @@ namespace Task2
 
             stringValue = stringValue.Trim();
 
-            if (string.IsNullOrWhiteSpace(stringValue))
+            if (stringValue == string.Empty)
             {
-                throw new FormatException("Input string cannot be whitespace or empty.");
+                throw new FormatException("Input string cannot be empty.");
             }
 
-            var restrictedSymbols = stringValue
-                .Select((c, i) => (Char: c, Index: i))
-                .Where(x => !_allowedSymbols.Contains(x.Char))
-                .ToList();
-            
-            if (restrictedSymbols.Count > 0)
+            if (stringValue[0] != NegativeSign && stringValue[0] != PositiveSign && !char.IsDigit(stringValue[0]))
             {
-                throw new FormatException($"Input string contains invalid characters: {string.Join(", ", restrictedSymbols.Select(x => $"'{x.Char}' at index {x.Index}"))}");
-            }
-
-            if (!stringValue.Any(s => _digits.Contains(s)))
-            {
-                throw new FormatException("Input string must contain at least one digit.");
+                throw new FormatException(
+                    $"Input string contains invalid character: '{stringValue[0]}' at index 0");
             }
 
             for (int i = 1; i < stringValue.Length; ++i)
@@ -48,7 +32,14 @@ namespace Task2
                 if (stringValue[i] == NegativeSign ||
                     stringValue[i] == PositiveSign)
                 {
-                    throw new FormatException($"Sign character '{stringValue[i]}' is only allowed at the beginning of the string.");
+                    throw new FormatException(
+                        $"Sign character '{stringValue[i]}' is only allowed at the beginning of the string.");
+                }
+
+                if (!char.IsDigit(stringValue[i]))
+                {
+                    throw new FormatException(
+                        $"Input string contains invalid character: '{stringValue[i]}' at index {i}");
                 }
             }
 
@@ -71,9 +62,9 @@ namespace Task2
 
             int result = 0;
 
-            foreach (var t in stringValue)
+            for (int i = 0; i < stringValue.Length; ++i)
             {
-                result = result * 10 + (t - '0') * sign;
+                result = result * 10 + (stringValue[i] - '0') * sign;
                 if ((sign == 1 && result < 0) || (sign == -1 && result > 0))
                 {
                     throw new OverflowException("Input string number is outside the range of int.");
